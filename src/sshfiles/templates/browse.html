@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block head %}
+    <script src="{{ url_for('static', filename='site.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+    {% include 'breadcrumbs.html' %}
+    <section aria-label="Upload files" class="upload-panel">
+        <form data-upload method="post" enctype="multipart/form-data" action="{{ file_url('upload', path) }}">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <label for="upload-files">Choose files to upload here</label>
+            <div class="upload-controls">
+                <input id="upload-files" name="files" type="file" multiple required aria-describedby="upload-limit">
+                <button type="submit">Upload</button>
+            </div>
+            <small id="upload-limit">Up to 100 MiB per batch</small>
+        </form>
+    </section>
+    {% if results %}
+        <section aria-labelledby="upload-results" class="results">
+            <h1 id="upload-results">Upload results</h1>
+            <ul>
+                {% for name, status, detail in results %}
+                    <li><strong class="result-{{ status }}">{{ status | capitalize }}</strong> <span>{{ name }}</span> <span class="result-detail">{{ detail }}</span></li>
+                {% endfor %}
+            </ul>
+            <a href="{{ file_url('browse', path) }}">Dismiss results</a>
+        </section>
+    {% endif %}
+    <section class="files" aria-label="Folder contents">
+        <table>
+            <thead><tr><th scope="col">Name</th><th scope="col" class="size">Size</th><th scope="col" class="download"><span class="visually-hidden">Download</span></th></tr></thead>
+            <tbody>
+                {% if path %}
+                    <tr><td><span class="entry-icon parent-icon" aria-hidden="true">↰</span><a href="{{ file_url('browse', path.rpartition('/')[0]) }}">Parent folder</a></td><td></td><td></td></tr>
+                {% endif %}
+                {% for entry in entries %}
+                    {% set entry_path = path ~ '/' ~ entry.name if path else entry.name %}
+                    {% set label = display_name(entry.name) %}
+                    <tr>
+                        <td>
+                            <span class="entry-icon {{ entry.kind }}-icon" aria-hidden="true"></span>
+                            {% if entry.kind == 'folder' %}
+                                <a href="{{ file_url('browse', entry_path) }}">{{ label }}</a>
+                            {% elif entry.kind == 'file' %}
+                                <a href="{{ file_url('view', entry_path) }}">{{ label }}</a>
+                            {% else %}
+                                <span class="muted">{{ label }} <small>({{ 'symbolic link' if entry.kind == 'symlink' else 'special file' }})</small></span>
+                            {% endif %}
+                        </td>
+                        <td class="size">{{ readable_size(entry.size) if entry.kind == 'file' else '' }}</td>
+                        <td class="download">{% if entry.kind == 'file' %}<a href="{{ file_url('download', entry_path) }}" aria-label="Download {{ label }}">Download</a>{% endif %}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="3" class="empty">This folder is empty.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+{% endblock %}

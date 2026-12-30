@@ -1,0 +1,16 @@
+<nav class="breadcrumbs" aria-label="Folder path">
+    {% if path %}
+        <a href="{{ url_for('browse') }}">{{ root_name }}</a>
+        {% set parts = path.split('/') %}
+        {% for part in parts %}
+            <span aria-hidden="true">/</span>
+            {% if loop.last %}
+                <span aria-current="page">{{ display_name(part) }}</span>
+            {% else %}
+                <a href="{{ file_url('browse', parts[:loop.index] | join('/')) }}">{{ display_name(part) }}</a>
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        <span aria-current="page">{{ root_name }}</span>
+    {% endif %}
+</nav>

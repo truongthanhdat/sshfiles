@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+    <section class="prompt">
+        <h1>Sign in</h1>
+        <p>Enter the token printed where you started <code>sshfiles</code>.</p>
+        <form method="post" action="{{ url_for('login') }}">
+            <label for="token">Sign-in token</label>
+            <input id="token" name="token" type="password" autocomplete="off" required>
+            {% if message %}<p class="form-error" role="alert">{{ message }}</p>{% endif %}
+            <button type="submit">Open folder</button>
+        </form>
+    </section>
+{% endblock %}

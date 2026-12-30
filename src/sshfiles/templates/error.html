@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+    <section class="prompt">
+        <h1>{{ title }}</h1>
+        <p>{{ message }}</p>
+        <a href="{{ url_for('browse') }}">Open root folder</a>
+    </section>
+{% endblock %}

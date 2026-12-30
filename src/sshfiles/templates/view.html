@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block head %}
+    {% if content %}<link rel="stylesheet" href="{{ url_for('highlight_css') }}">{% endif %}
+    {% if kind %}<script src="{{ url_for('static', filename='site.js') }}" defer></script>{% endif %}
+{% endblock %}
+{% block content %}
+    {% include 'breadcrumbs.html' %}
+    <section class="viewer" aria-label="File preview">
+        <div class="viewer-header">
+            <div><h1>{{ title }}</h1><span class="muted">{{ readable_size(size) }}</span></div>
+            <a class="button secondary" href="{{ file_url('download', path) }}">Download</a>
+        </div>
+        {% if formatted and content %}
+            <nav class="preview-modes" aria-label="Preview mode">
+                <a href="{{ file_url('view', path) }}" {% if mode != 'source' %}aria-current="page"{% endif %}>{{ 'Formatted' if path.lower().endswith('.json') else 'Rendered' }}</a>
+                <a href="{{ file_url('view', path, mode='source') }}" {% if mode == 'source' %}aria-current="page"{% endif %}>Source</a>
+            </nav>
+        {% endif %}
+        {% if message %}<p class="message">{{ message }}</p>{% endif %}
+        {% if kind %}
+            <div class="media-preview">
+                {% if kind == 'image' %}
+                    <img data-preview src="{{ file_url('media', path) }}" alt="{{ title }}">
+                {% else %}
+                    <video data-preview src="{{ file_url('media', path) }}" controls preload="metadata" aria-label="{{ title }}"></video>
+                {% endif %}
+                <p data-preview-error role="status" hidden>The browser couldn’t display this file. Use Download to open it locally.</p>
+            </div>
+        {% elif content %}
+            <div class="{{ 'markdown' if rendered_markdown else 'code-preview' }}">{{ content | safe }}</div>
+        {% endif %}
+    </section>
+{% endblock %}
